@@ -1,36 +1,23 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HSG INFORMATICS ACADEMY
 
-## Getting Started
+Nền tảng học thuật đào tạo Tin học Thi đấu & Học sinh giỏi Quốc gia (HSGQG — C++17, Tiếng Việt) dành cho học sinh THCS/THPT Việt Nam.
 
-First, run the development server:
+## Tính năng cốt lõi
+- **Lộ trình 8 giai đoạn (Phase 0 → Phase 7) • 71 chủ đề** sắp xếp theo đồ thị quan hệ tiên quyết thực tế (DAG) + **5 Chặng luyện thi HSGQG**.
+- **Bài giảng chuẩn 7 phần A–G**: Giới thiệu, Lý thuyết kèm từ điển thuật ngữ & ví dụ cụ thể, Mô phỏng thuật toán tương tác từng bước (Mảng, Prefix Sum, Đồ thị SVG, Bảng DP 2D, Bảng biến), Mã nguồn chuẩn **C++17** đã kiểm biên dịch bằng `g++ -std=c++17 -O2 -Wall -Wextra`, Phân tích & Chứng minh, So sánh thuật toán và Hệ thống $\ge 10$ bài tập Level 1–5.
+- **Kho 196 bài tập thực chiến**: 73 bài tập OJ nguồn xác thực (CSES, AtCoder Educational DP, Codeforces), 17 thử thách **Tìm & Sửa lỗi C++17 (Bug-Hunt)** và 106 bài tập tự biên soạn — mặc định ẩn gợi ý (3 cấp) và lời giải.
+- **Đánh giá năng lực & Spaced Repetition SM-2**: Bài kiểm tra đầu vào phân 5 cấp độ (`Beginner` → `Olympiad Level`), kiểm tra cuối chương, phát hiện kiến thức yếu và lập lịch ôn tập ngắt quãng SM-2.
+- **Phòng thi thử HSGQG 180 phút (Mock Contest)**: Đồng hồ đếm ngược, bảng tự chấm điểm theo Subtask (Partial Scoring) và sổ hậu kiểm Post-mortem.
 
+## Chạy cục bộ (Đầy đủ SQLite + Trình biên dịch `g++ -std=c++17` thật)
 ```bash
+npm install
+node scripts/verify-cpp17.mjs   # Kiểm biên dịch toàn bộ 233 đoạn code C++17
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Đóng gói bản tĩnh cho GitHub Pages
+```bash
+node scripts/build-pages.mjs
+```
+*(Bản tĩnh trên GitHub Pages tự động lưu toàn bộ tiến độ, điểm đánh giá, SM-2 và Mock Contest trên `localStorage`, đồng thời cung cấp nút chép mã C++17 và nộp trực tiếp sang OJ ngoài.)*
