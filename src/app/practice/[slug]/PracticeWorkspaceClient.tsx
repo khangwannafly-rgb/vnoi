@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -21,6 +21,7 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { MathText } from "@/components/MathText";
 import { TOPIC_BY_SLUG } from "@/data/phases-and-stages";
 import { getProblemBySlug } from "@/data/problems";
+import { isStaticDeployment } from "@/lib/client-state";
 import type { AcademyUserState } from "@/types/curriculum";
 import type { CompileAndRunResponse, CompilerStatus } from "@/lib/cpp-runner";
 
@@ -38,7 +39,7 @@ int main() {
 
 export default function PracticeWorkspacePage() {
   const params = useParams<{ slug: string }>();
-  const { state, updateProblemLog, setStateDirect } = useAcademy();
+  const { state, isStaticMode, updateProblemLog, setStateDirect } = useAcademy();
   const problem = getProblemBySlug(params.slug);
 
   const [code, setCode] = useState<string>("");
@@ -51,32 +52,63 @@ export default function PracticeWorkspacePage() {
   const [hintLevel, setHintLevel] = useState(0);
   const [showEditorial, setShowEditorial] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
+  const hydratedKeyRef = useRef<string | null>(null);
+
+  const getInitialStarter = () => {
+    if (!problem) return DEFAULT_STARTER;
+    if (problem.isBugHunt && problem.buggyStarterCode) return problem.buggyStarterCode;
+    if (problem.starterCodeCpp17) return problem.starterCodeCpp17;
+    return DEFAULT_STARTER;
+  };
 
   useEffect(() => {
+    if (isStaticMode || isStaticDeployment()) {
+      setCompiler({ available: false, version: null, standard: "C++17" });
+      return;
+    }
     fetch("/api/compile-run")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("unavailable"))))
       .then((d: CompilerStatus) => setCompiler(d))
       .catch(() => setCompiler({ available: false, version: null, standard: "C++17" }));
-  }, []);
+  }, [isStaticMode]);
 
+  // Reset UI states immediately when navigating to a different problem slug
   useEffect(() => {
     if (!problem) return;
-    const saved = state?.problemLogs[problem.slug];
-    if (saved?.lastCodeCpp17) {
-      setCode(saved.lastCodeCpp17);
-    } else if (problem.isBugHunt && problem.buggyStarterCode) {
-      setCode(problem.buggyStarterCode);
-    } else if (problem.starterCodeCpp17) {
-      setCode(problem.starterCodeCpp17);
-    } else {
-      setCode(DEFAULT_STARTER);
-    }
-    setHintLevel(saved?.revealedHintLevel ?? 0);
+    hydratedKeyRef.current = null;
+    setCode(getInitialStarter());
+    setHintLevel(0);
     setShowEditorial(false);
     setRunResult(null);
     setRunError(null);
     setCustomInput(problem.samples[0]?.input ?? "");
   }, [problem?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Hydrate persisted code & revealed hint level once state finishes loading
+  useEffect(() => {
+    if (!problem || !state) return;
+    if (hydratedKeyRef.current === problem.slug) return;
+    hydratedKeyRef.current = problem.slug;
+    const saved = state.problemLogs[problem.slug];
+    if (saved?.lastCodeCpp17) {
+      setCode(saved.lastCodeCpp17);
+    }
+    if (typeof saved?.revealedHintLevel === "number") {
+      setHintLevel(Math.min(problem.hints.length, saved.revealedHintLevel));
+    }
+  }, [problem, state]);
+
+  // Debounced auto-save of user code edits so reload preserves progress
+  useEffect(() => {
+    if (!problem || !state || hydratedKeyRef.current !== problem.slug) return;
+    const starter = getInitialStarter();
+    const savedCode = state.problemLogs[problem.slug]?.lastCodeCpp17 ?? "";
+    if (!code || code === savedCode || (!savedCode && code === starter)) return;
+    const timer = setTimeout(() => {
+      void updateProblemLog(problem.slug, { lastCodeCpp17: code });
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [code, problem, state, updateProblemLog]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!problem) {
     return (
@@ -94,6 +126,7 @@ export default function PracticeWorkspacePage() {
   const log = state?.problemLogs[problem.slug];
 
   const handleRun = async () => {
+    if (!compiler?.available || isStaticMode) return;
     setRunning(true);
     setRunResult(null);
     setRunError(null);
@@ -147,7 +180,16 @@ export default function PracticeWorkspacePage() {
   };
 
   const handleCopyCode = async () => {
-    await navigator.clipboard.writeText(code);
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 1600);
   };
@@ -208,7 +250,8 @@ export default function PracticeWorkspacePage() {
                 {problem.title}
               </h1>
               <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                <strong>Mục tiêu kỹ năng:</strong> {problem.skillGoal}
+                <strong>Mục tiêu kỹ năng:</strong>{" "}
+                <MathText inline text={problem.skillGoal} />
               </div>
             </div>
 
@@ -354,8 +397,8 @@ export default function PracticeWorkspacePage() {
                     <Terminal size={12} /> {compiler.standard}
                   </span>
                 ) : (
-                  <span className="badge badge-warning">
-                    Chế độ soạn thảo (Không có g++ cục bộ)
+                  <span className="badge badge-info">
+                    {isStaticMode ? "Web Tĩnh — Nộp OJ / Chạy cục bộ" : "Không có g++ trên máy chủ"}
                   </span>
                 )}
               </div>
@@ -370,13 +413,11 @@ export default function PracticeWorkspacePage() {
                 <button
                   type="button"
                   className="btn btn-sm"
-                  onClick={() =>
-                    setCode(
-                      problem.isBugHunt && problem.buggyStarterCode
-                        ? problem.buggyStarterCode
-                        : DEFAULT_STARTER
-                    )
-                  }
+                  onClick={() => {
+                    const starter = getInitialStarter();
+                    setCode(starter);
+                    void updateProblemLog(problem.slug, { lastCodeCpp17: starter });
+                  }}
                   title="Khôi phục code ban đầu"
                 >
                   <RotateCcw size={13} /> Đặt lại
@@ -395,39 +436,75 @@ export default function PracticeWorkspacePage() {
 
             <div
               className="code-header"
-              style={{ borderTop: "1px solid var(--border-subtle)", borderBottom: "none" }}
+              style={{ borderTop: "1px solid var(--border-subtle)", borderBottom: "none", flexWrap: "wrap" }}
             >
-              <div className="row" style={{ gap: 6 }}>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${runMode === "samples" ? "btn-primary" : ""}`}
-                  onClick={() => setRunMode("samples")}
-                >
-                  Chạy Test mẫu ({problem.samples.length})
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${runMode === "custom" ? "btn-primary" : ""}`}
-                  onClick={() => setRunMode("custom")}
-                >
-                  Input tùy chỉnh
-                </button>
-              </div>
+              {compiler?.available ? (
+                <>
+                  <div className="row" style={{ gap: 6 }}>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${runMode === "samples" ? "btn-primary" : ""}`}
+                      onClick={() => setRunMode("samples")}
+                    >
+                      Chạy Test mẫu ({problem.samples.length})
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${runMode === "custom" ? "btn-primary" : ""}`}
+                      onClick={() => setRunMode("custom")}
+                    >
+                      Input tùy chỉnh
+                    </button>
+                  </div>
 
-              <button
-                type="button"
-                id="run-cpp17-btn"
-                className="btn btn-primary"
-                disabled={running || !compiler?.available}
-                onClick={handleRun}
-              >
-                <Play size={14} />
-                {running ? "Đang biên dịch & chạy g++17..." : "Biên dịch & Chạy C++17"}
-              </button>
+                  <button
+                    type="button"
+                    id="run-cpp17-btn"
+                    className="btn btn-primary"
+                    disabled={running}
+                    onClick={handleRun}
+                  >
+                    <Play size={14} />
+                    {running ? "Đang biên dịch & chạy g++17..." : "Biên dịch & Chạy C++17"}
+                  </button>
+                </>
+              ) : (
+                <div className="row-between" style={{ width: "100%", gap: 8 }}>
+                  <span style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                    Web tĩnh không giả lập biên dịch — hãy chép code để chạy thật trên trình biên dịch C++17 hoặc nộp OJ:
+                  </span>
+                  <div className="row" style={{ gap: 6 }}>
+                    <a
+                      href="https://wandbox.org/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-sm"
+                    >
+                      Mở Wandbox C++17 <ExternalLink size={12} />
+                    </a>
+                    {problem.sourceType === "verified_oj" && problem.sourceUrl && (
+                      <a
+                        href={problem.sourceUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-sm btn-primary"
+                      >
+                        Nộp {problem.sourceName} <ExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
-          {runMode === "custom" && (
+          {!compiler?.available && (
+            <div className="surface-subtle" style={{ fontSize: 13, color: "var(--text-secondary)" }}>
+              <strong>Mẹo thực hành:</strong> Code bạn sửa trong trình soạn thảo và cấp độ gợi ý đã mở được tự động lưu vào trình duyệt (không mất khi tải lại trang). Nếu muốn biên dịch và chấm test mẫu trực tiếp bằng <code className="inline-code mono">g++ -std=c++17 -O2</code>, hãy chạy dự án ở chế độ cục bộ (<code className="inline-code mono">npm run dev</code>).
+            </div>
+          )}
+
+          {compiler?.available && runMode === "custom" && (
             <div className="surface stack-sm">
               <label htmlFor="custom-stdin" style={{ fontWeight: 700, fontSize: 13 }}>
                 Dữ liệu đầu vào tùy chỉnh (stdin)

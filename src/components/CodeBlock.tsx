@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Check, Copy, ShieldCheck } from "lucide-react";
+import { MathText } from "@/components/MathText";
 
 function parseLineRanges(spec: string): Set<number> {
   const set = new Set<number>();
@@ -32,6 +33,10 @@ export function CodeBlock({
   const [copied, setCopied] = useState(false);
   const [activeAnn, setActiveAnn] = useState<number | null>(null);
 
+  useEffect(() => {
+    setActiveAnn(null);
+  }, [code]);
+
   const lines = useMemo(() => code.replace(/\r\n/g, "\n").split("\n"), [code]);
   const highlightedLines = useMemo(() => {
     if (activeAnn === null || !annotations[activeAnn]) return new Set<number>();
@@ -39,7 +44,16 @@ export function CodeBlock({
   }, [activeAnn, annotations]);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(code);
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1600);
   };
@@ -106,7 +120,7 @@ export function CodeBlock({
                   <span className="badge badge-accent mono" style={{ marginRight: 8 }}>
                     Dòng {ann.lines}
                   </span>
-                  <span>{ann.explanation}</span>
+                  <MathText inline text={ann.explanation} />
                 </button>
               );
             })}

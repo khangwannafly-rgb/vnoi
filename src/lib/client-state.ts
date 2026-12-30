@@ -10,6 +10,15 @@ import type {
 
 const STORAGE_KEY = "hsg-informatics-academy-state-v1";
 
+export function isStaticDeployment(): boolean {
+  if (process.env.NEXT_PUBLIC_STATIC_MODE === "true") return true;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host.endsWith(".github.io")) return true;
+  }
+  return false;
+}
+
 export function createDefaultClientState(): AcademyUserState {
   const now = new Date().toISOString();
   const yesterday = new Date(Date.now() - 86400 * 1000).toISOString();

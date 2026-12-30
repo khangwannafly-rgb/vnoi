@@ -79,7 +79,7 @@ export default function DashboardPage() {
   if (loading || !state || !metrics) {
     return (
       <div className="page-content">
-        <div className="surface">Đang tải dữ liệu học tập từ SQLite...</div>
+        <div className="surface">Đang tải dữ liệu học tập...</div>
       </div>
     );
   }

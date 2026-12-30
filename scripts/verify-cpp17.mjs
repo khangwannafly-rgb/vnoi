@@ -8,6 +8,7 @@ const files = [
   "src/data/lessons/phase2-3.ts",
   "src/data/lessons/phase4-5.ts",
   "src/data/lessons/phase6-7.ts",
+  "src/data/lessons/topic-templates.ts",
   "src/data/problems/verified-oj.ts",
   "src/data/problems/hsg-bug-hunt.ts",
   "src/data/problems/hsg-original.ts",

@@ -81,10 +81,10 @@ int main() {
     int evenCnt = 0, oddCnt = 0;
     for (int i = 0; i < n; ++i) {
         int x; cin >> x;
-        if (x % 2 == 1) ++oddCnt; // LỖI 1: với số lẻ âm như -3, (-3) % 2 == -1!
+        if (x % 2 == 1) ++oddCnt;
         else ++evenCnt;
     }
-    long long ans = evenCnt * (evenCnt - 1) / 2 + oddCnt * (oddCnt - 1) / 2; // LỖI 2: tràn int!
+    long long ans = evenCnt * (evenCnt - 1) / 2 + oddCnt * (oddCnt - 1) / 2;
     cout << ans << '\\n';
     return 0;
 }`,
@@ -142,7 +142,7 @@ int main() {
     vector<Student> a(n);
     for (int i = 0; i < n; ++i) cin >> a[i].name >> a[i].score;
     sort(a.begin(), a.end(), [](const Student& x, const Student& y) {
-        if (x.score >= y.score) return true; // LỖI: vi phạm Strict Weak Ordering và bỏ qua so sánh tên!
+        if (x.score >= y.score) return true;
         return x.name < y.name;
     });
     for (const auto& s : a) cout << s.name << ' ' << s.score << '\\n';
@@ -200,7 +200,7 @@ int main() {
     while (q--) {
         int l, r, v; cin >> l >> r >> v;
         diff[l] += v;
-        diff[r] -= v; // LỖI: giảm sớm ở r khiến chính phần tử r không được cộng v!
+        diff[r] -= v;
     }
     int cur = 0;
     for (int i = 1; i <= n; ++i) {
@@ -261,7 +261,7 @@ int main() {
     if (a[0] > x) { cout << -1 << '\\n'; return 0; }
     int lo = 0, hi = n - 1;
     while (lo < hi) {
-        int mid = lo + (hi - lo) / 2; // LỖI: khi hi = lo + 1 thì mid == lo -> lặp vô hạn!
+        int mid = lo + (hi - lo) / 2;
         if (a[mid] <= x) lo = mid;
         else hi = mid - 1;
     }
@@ -373,7 +373,7 @@ static constexpr long long MOD = 1'000'000'007LL;
 int main() {
     long long a, b; if (!(cin >> a >> b)) return 0;
     a %= MOD; b %= MOD;
-    long long ans = (a * a % MOD - b * b % MOD) % MOD; // LỖI: ra -16 thay vì 999999991!
+    long long ans = (a * a % MOD - b * b % MOD) % MOD;
     cout << ans << '\\n';
     return 0;
 }`,
@@ -416,9 +416,9 @@ int main() {
     vector<long long> k(n); for (int i = 0; i < n; ++i) cin >> k[i];
     long long lo = 1, hi = 1e18;
     while (lo < hi) {
-        long long mid = (lo + hi) / 2; // LỖI 1: (lo + hi) có thể tràn nếu hi gần 5e18
+        long long mid = (lo + hi) / 2;
         long long prod = 0;
-        for (long long ki : k) prod += mid / ki; // LỖI 2: prod có thể tràn 64-bit thành âm!
+        for (long long ki : k) prod += mid / ki;
         if (prod >= t) hi = mid; else lo = mid + 1;
     }
     cout << lo << '\\n';
@@ -475,7 +475,6 @@ int main() {
     int n; if (!(cin >> n)) return 0;
     vector<pair<int, int>> seg(n);
     for (int i = 0; i < n; ++i) cin >> seg[i].first >> seg[i].second;
-    // LỖI: sắp xếp theo độ dài ngắn nhất -> chọn [4, 7] chặn mất cả [1, 5] và [6, 10]!
     sort(seg.begin(), seg.end(), [](auto a, auto b) { return (a.second - a.first) < (b.second - b.first); });
     int ans = 0, lastEnd = -1;
     for (auto [l, r] : seg) if (l >= lastEnd) { ++ans; lastEnd = r; }
@@ -525,7 +524,7 @@ int main() {
     int cnt = 0;
     for (int i = 0; i < n; ++i) {
         long long x; cin >> x;
-        if (x & (1 << k) != 0) ++cnt; // LỖI 1: != có độ ưu tiên cao hơn &! LỖI 2: 1 << k tràn khi k >= 31!
+        if (x & (1 << k) != 0) ++cnt;
     }
     cout << cnt << '\\n';
     return 0;
@@ -576,7 +575,6 @@ int main() {
     while (m--) {
         int u, v; cin >> u >> v;
         u = find(find, u); v = find(find, v);
-        // LỖI: thiếu if (u != v) -> tự cộng sz[u] += sz[u] và trừ comp!
         p[v] = u; sz[u] += sz[v]; --comp; mx = max(mx, sz[u]);
         cout << comp << ' ' << mx << '\\n';
     }
@@ -632,7 +630,7 @@ int main() {
     int n; if (!(cin >> n)) return 0;
     vector<long long> bit(n + 1, 0);
     auto add = [&](int i, long long d) {
-        for (; i <= n; i += i & -i) bit[i] += d; // LỖI nếu gọi add(0, x): 0 & -0 == 0!
+        for (; i <= n; i += i & -i) bit[i] += d;
     };
     auto sum = [&](int i) {
         long long r = 0; for (; i > 0; i -= i & -i) r += bit[i]; return r;
@@ -706,7 +704,6 @@ struct Seg {
     long long qry(int id, int l, int r, int ql, int qr) {
         if (qr < l || r < ql) return 0;
         if (ql <= l && r <= qr) return tr[id];
-        // LỖI: Quên gọi push(id, l, r) trước khi đi xuống 2 con!
         int m = (l + r) / 2;
         return qry(id * 2, l, m, ql, qr) + qry(id * 2 + 1, m + 1, r, ql, qr);
     }
@@ -803,7 +800,7 @@ int main() {
     dist[1] = 0; q.push(1);
     while (!q.empty()) {
         int u = q.front(); q.pop();
-        vis[u] = true; // LỖI: đánh dấu muộn -> đẩy trùng v nhiều lần & có thể ghi đè dist[v]!
+        vis[u] = true;
         for (int v : adj[u]) {
             if (!vis[v]) {
                 dist[v] = dist[u] + 1;
@@ -882,7 +879,6 @@ int main() {
     if (dep[u] < dep[v]) swap(u, v);
     int diff = dep[u] - dep[v];
     for (int j = 0; j < LOG; ++j) if ((diff >> j) & 1) u = up[j][u];
-    // LỖI: thiếu kiểm tra if (u == v) { cout << u << '\\n'; return 0; }!
     for (int j = LOG - 1; j >= 0; --j) if (up[j][u] != up[j][v]) { u = up[j][u]; v = up[j][v]; }
     cout << up[0][u] << '\\n';
     return 0;
@@ -946,12 +942,11 @@ int main() {
     int n, m; if (!(cin >> n >> m)) return 0;
     vector<vector<pair<int, long long>>> adj(n + 1);
     for (int i = 0; i < m; ++i) { int u, v; long long w; cin >> u >> v >> w; adj[u].push_back({v, w}); }
-    vector<long long> d(n + 1, 1e9); // LỖI 1: INF quá nhỏ (1e9) khi tổng trọng số tới 1e14!
-    priority_queue<pair<long long, int>> pq; // LỖI 2: Max-Heap thay vì Min-Heap!
+    vector<long long> d(n + 1, 1e9);
+    priority_queue<pair<long long, int>> pq;
     d[1] = 0; pq.push({0, 1});
     while (!pq.empty()) {
         auto [du, u] = pq.top(); pq.pop();
-        // LỖI 3: Thiếu if (du > d[u]) continue;
         for (auto [v, w] : adj[u]) if (du + w < d[v]) { d[v] = du + w; pq.push({d[v], v}); }
     }
     cout << d[n] << '\\n';
@@ -1011,7 +1006,7 @@ int main() {
     for (int i = 0; i < m; ++i) { int u, v; long long w; cin >> u >> v >> w; d[u][v] = min(d[u][v], w); }
     for (int i = 1; i <= n; ++i)
         for (int j = 1; j <= n; ++j)
-            for (int k = 1; k <= n; ++k) // LỖI: k phải nằm NGOÀI CÙNG!
+            for (int k = 1; k <= n; ++k)
                 if (d[i][k] < INF && d[k][j] < INF) d[i][j] = min(d[i][j], d[i][k] + d[k][j]);
     cout << (d[1][n] >= INF ? -1 : d[1][n]) << '\\n';
     return 0;
@@ -1063,7 +1058,7 @@ int main() {
     vector<long long> dp(W + 1, 0);
     for (int i = 0; i < n; ++i) {
         int w; long long v; cin >> w >> v;
-        for (int c = w; c <= W; ++c) { // LỖI: duyệt xuôi biến thành Unbounded Knapsack!
+        for (int c = w; c <= W; ++c) {
             dp[c] = max(dp[c], dp[c - w] + v);
         }
     }
@@ -1116,7 +1111,7 @@ int main() {
     vector<int> tails;
     for (int i = 0; i < n; ++i) {
         int x; cin >> x;
-        auto it = upper_bound(tails.begin(), tails.end(), x); // LỖI: cho phép các số bằng nhau đứng nối tiếp!
+        auto it = upper_bound(tails.begin(), tails.end(), x);
         if (it == tails.end()) tails.push_back(x);
         else *it = x;
     }
@@ -1177,7 +1172,7 @@ int main() {
     ans[1] = sub[1];
     for (int i = 1; i < n; ++i) {
         int u = ord[i];
-        ans[u] = ans[par[u]] + 2 * sz[u] - n; // LỖI: ngược dấu! Cây con u GẦN HƠN (-sz[u]) còn ngoài u XA HƠN (+(n-sz[u]))!
+        ans[u] = ans[par[u]] + 2 * sz[u] - n;
     }
     for (int i = 1; i <= n; ++i) cout << ans[i] << (i == n ? '\\n' : ' ');
     return 0;
@@ -1240,7 +1235,7 @@ int main() {
         p[i + 1] = (p[i] * BASE) % MOD;
     }
     auto getHash = [&](int l, int r) {
-        return (h[r] - h[l - 1] * p[r - l + 1]) % MOD; // LỖI: ra số âm khi h[r] < h[l-1]*p[...]!
+        return (h[r] - h[l - 1] * p[r - l + 1]) % MOD;
     };
     cout << (getHash(l1, r1) == getHash(l2, r2) ? "YES\\n" : "NO\\n");
     return 0;
@@ -1299,7 +1294,7 @@ struct Dinic {
     Dinic(int n) : n(n), g(n + 1), lvl(n + 1), ptr(n + 1) {}
     void add(int u, int v, long long c) {
         g[u].push_back({v, (int)g[v].size(), c});
-        g[v].push_back({u, (int)g[u].size(), 0}); // LỖI 1: phải là (int)g[u].size() - 1!
+        g[v].push_back({u, (int)g[u].size(), 0});
     }
     bool bfs(int s, int t) {
         fill(lvl.begin(), lvl.end(), -1); queue<int> q; lvl[s] = 0; q.push(s);
@@ -1311,7 +1306,7 @@ struct Dinic {
     }
     long long dfs(int u, int t, long long p) {
         if (!p || u == t) return p;
-        for (int cid = ptr[u]; cid < (int)g[u].size(); ++cid) { // LỖI 2: thiếu dấu & ở cid!
+        for (int cid = ptr[u]; cid < (int)g[u].size(); ++cid) {
             auto& e = g[u][cid];
             if (!e.cap || lvl[e.to] != lvl[u] + 1) continue;
             long long tr = dfs(e.to, t, min(p, e.cap));
@@ -1404,7 +1399,7 @@ using namespace std;
 
 int main() {
     int n; if (!(cin >> n)) return 0;
-    long long best = 0, cur = 0; // LỖI: best = 0 cho phép đoạn rỗng khi toàn bộ mảng âm!
+    long long best = 0, cur = 0;
     for (int i = 0; i < n; ++i) {
         long long x; cin >> x;
         cur = max(0LL, cur + x);

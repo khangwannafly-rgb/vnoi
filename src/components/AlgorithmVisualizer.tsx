@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from "lucide-react";
+import { MathText } from "@/components/MathText";
 import type { LessonDocument } from "@/types/curriculum";
 
 export function AlgorithmVisualizer({
@@ -11,6 +12,11 @@ export function AlgorithmVisualizer({
 }) {
   const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    setStepIdx(0);
+    setPlaying(false);
+  }, [simulation]);
 
   const steps = simulation.steps;
   const current = steps[stepIdx] ?? steps[0];
@@ -46,6 +52,7 @@ export function AlgorithmVisualizer({
               setPlaying(false);
               setStepIdx(0);
             }}
+            aria-label="Về bước đầu"
             title="Về bước đầu"
           >
             <RotateCcw size={14} />
@@ -114,10 +121,10 @@ export function AlgorithmVisualizer({
       {/* Current Step Description */}
       <div className="callout">
         <div style={{ fontWeight: 700, fontSize: 14.5, marginBottom: 4 }}>
-          {current.title}
+          <MathText inline text={current.title} />
         </div>
         <div style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
-          {current.explanation}
+          <MathText inline text={current.explanation} />
         </div>
       </div>
 
@@ -128,9 +135,9 @@ export function AlgorithmVisualizer({
             Trạng thái mảng dữ liệu
           </div>
           <div className="viz-array">
-            {current.arrayState.map((cell) => (
+            {current.arrayState.map((cell, cIdx) => (
               <div
-                key={`${cell.index}-${cell.value}`}
+                key={`${cell.index}-${cIdx}`}
                 className={`viz-cell ${cell.highlight ?? "default"}`}
               >
                 <div className="viz-cell-idx mono">[{cell.index}]</div>
@@ -330,7 +337,7 @@ export function AlgorithmVisualizer({
             {Object.entries(current.variables).map(([k, v]) => (
               <tr key={k}>
                 <td className="mono" style={{ fontWeight: 600 }}>{k}</td>
-                <td className="mono">{String(v)}</td>
+                <td className="mono"><MathText inline text={String(v)} /></td>
               </tr>
             ))}
           </tbody>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -36,6 +36,23 @@ export default function CourseDetailPage() {
   const exam = CHAPTER_EXAMS.find(
     (e) => e.phaseId === phase.id || e.id === stage?.examId
   );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncHash = () => {
+      if (window.location.hash === "#chapter-exam") {
+        setShowExam(true);
+        setTimeout(() => {
+          document.getElementById("chapter-exam")?.scrollIntoView({ behavior: "smooth" });
+        }, 120);
+      } else {
+        setShowExam(false);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [phase.id]);
 
   if (!state) {
     return (

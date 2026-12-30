@@ -11,6 +11,7 @@ import React, {
 import {
   applySM2Locally,
   createDefaultClientState,
+  isStaticDeployment,
   loadLocalState,
   saveLocalState,
 } from "@/lib/client-state";
@@ -53,8 +54,8 @@ const AcademyContext = createContext<AcademyContextValue | null>(null);
 export function AcademyProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AcademyUserState | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isStaticMode, setIsStaticMode] = useState(false);
-  const staticRef = useRef(false);
+  const [isStaticMode, setIsStaticMode] = useState<boolean>(() => isStaticDeployment());
+  const staticRef = useRef<boolean>(isStaticDeployment());
 
   const applyDomPrefs = useCallback((prefs?: UserPreferences) => {
     if (!prefs || typeof document === "undefined") return;
@@ -63,6 +64,16 @@ export function AcademyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
+    if (isStaticDeployment()) {
+      staticRef.current = true;
+      setIsStaticMode(true);
+      const local = loadLocalState();
+      setState(local);
+      applyDomPrefs(local.profile.preferences);
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch("/api/state", { cache: "no-store" });
       if (res.ok && res.headers.get("content-type")?.includes("application/json")) {

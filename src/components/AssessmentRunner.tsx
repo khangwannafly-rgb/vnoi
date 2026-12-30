@@ -232,7 +232,7 @@ export function AssessmentRunner({
                         <strong className="mono" style={{ marginRight: 8 }}>
                           {String.fromCharCode(65 + optIdx)}.
                         </strong>
-                        {opt}
+                        <MathText inline text={opt} />
                       </span>
                       {result && isCorrect && (
                         <CheckCircle2 size={16} color="var(--success)" />

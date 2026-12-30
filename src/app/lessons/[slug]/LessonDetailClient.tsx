@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -44,6 +44,11 @@ export default function LessonDetailPage() {
   const [activeTab, setActiveTab] = useState<string>("ALL");
   const [activeCodeIdx, setActiveCodeIdx] = useState(0);
   const [loggedMsg, setLoggedMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveTab("ALL");
+    setActiveCodeIdx(0);
+  }, [params.slug]);
 
   const topic = TOPIC_BY_SLUG[params.slug];
   const lesson = getLessonByTopicSlug(params.slug);
@@ -238,7 +243,7 @@ export default function LessonDetailPage() {
                   </div>
                   {g.example && (
                     <div className="mono" style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                      Ví dụ: {g.example}
+                      Ví dụ: <MathText inline text={g.example} />
                     </div>
                   )}
                 </div>
@@ -267,7 +272,9 @@ export default function LessonDetailPage() {
                 className="stack-sm"
               >
                 <div className="row-between">
-                  <h3 style={{ fontSize: 15.5, fontWeight: 700 }}>{step.heading}</h3>
+                  <h3 style={{ fontSize: 15.5, fontWeight: 700 }}>
+                    <MathText inline text={step.heading} />
+                  </h3>
                   <span
                     className={`badge ${
                       step.tier === "olympiad"
@@ -299,7 +306,7 @@ export default function LessonDetailPage() {
             </div>
             <MathText text={lesson.theory.concreteWorkedExample.walkthrough} />
             <div style={{ fontWeight: 700, color: "var(--success)", fontSize: 14 }}>
-              Kết quả: {lesson.theory.concreteWorkedExample.finalResult}
+              Kết quả: <MathText inline text={lesson.theory.concreteWorkedExample.finalResult} />
             </div>
           </div>
         </section>
@@ -326,7 +333,7 @@ export default function LessonDetailPage() {
                   <button
                     key={cv.id}
                     type="button"
-                    className={`btn btn-sm ${activeCodeIdx === idx ? "btn-primary" : ""}`}
+                    className={`btn btn-sm ${Math.min(activeCodeIdx, lesson.codeVariants.length - 1) === idx ? "btn-primary" : ""}`}
                     onClick={() => setActiveCodeIdx(idx)}
                   >
                     Phiên bản {idx + 1}
@@ -336,14 +343,18 @@ export default function LessonDetailPage() {
             )}
           </div>
 
-          {lesson.codeVariants[activeCodeIdx] && (() => {
-            const cv = lesson.codeVariants[activeCodeIdx];
+          {(() => {
+            const safeIdx = Math.min(activeCodeIdx, Math.max(0, lesson.codeVariants.length - 1));
+            const cv = lesson.codeVariants[safeIdx];
+            if (!cv) return null;
             return (
               <div className="stack-md">
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 15 }}>{cv.label}</div>
+                  <div style={{ fontWeight: 700, fontSize: 15 }}>
+                    <MathText inline text={cv.label} />
+                  </div>
                   <div style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
-                    {cv.description}
+                    <MathText inline text={cv.description} />
                   </div>
                 </div>
 
@@ -366,7 +377,7 @@ export default function LessonDetailPage() {
                         {cv.keyVariables.map((kv) => (
                           <tr key={kv.name}>
                             <td className="mono" style={{ fontWeight: 700 }}>{kv.name}</td>
-                            <td>{kv.role}</td>
+                            <td><MathText inline text={kv.role} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -383,13 +394,13 @@ export default function LessonDetailPage() {
                       <div key={idx} className="callout callout-danger stack-sm">
                         <div style={{ fontWeight: 700, fontSize: 13.5 }}>
                           <AlertTriangle size={14} style={{ display: "inline", marginRight: 6 }} />
-                          Lỗi: {pit.bug}
+                          Lỗi: <MathText inline text={pit.bug} />
                         </div>
                         <div style={{ fontSize: 13.5 }}>
-                          <strong>Vì sao sai:</strong> {pit.whyWrong}
+                          <strong>Vì sao sai:</strong> <MathText inline text={pit.whyWrong} />
                         </div>
                         <div style={{ fontSize: 13.5, color: "var(--success)", fontWeight: 600 }}>
-                          <strong>Cách sửa đúng:</strong> {pit.fix}
+                          <strong>Cách sửa đúng:</strong> <MathText inline text={pit.fix} />
                         </div>
                       </div>
                     ))}
@@ -411,7 +422,7 @@ export default function LessonDetailPage() {
                 Time Complexity
               </div>
               <div className="mono" style={{ fontWeight: 750, fontSize: 15, color: "var(--accent-text)" }}>
-                {lesson.analysis.timeComplexity}
+                <MathText inline text={lesson.analysis.timeComplexity} />
               </div>
               <div style={{ fontSize: 13.5 }}>
                 <MathText text={lesson.analysis.timeDerivation} />
@@ -422,7 +433,7 @@ export default function LessonDetailPage() {
                 Space Complexity
               </div>
               <div className="mono" style={{ fontWeight: 750, fontSize: 15, color: "var(--accent-text)" }}>
-                {lesson.analysis.spaceComplexity}
+                <MathText inline text={lesson.analysis.spaceComplexity} />
               </div>
               <div style={{ fontSize: 13.5 }}>
                 <MathText text={lesson.analysis.spaceDerivation} />
@@ -440,7 +451,9 @@ export default function LessonDetailPage() {
               <div style={{ fontWeight: 700, fontSize: 14 }}>Điều kiện áp dụng</div>
               <ul style={{ paddingLeft: 20, fontSize: 13.5 }}>
                 {lesson.analysis.applicabilityConditions.map((c, i) => (
-                  <li key={i} style={{ marginBottom: 4 }}>{c}</li>
+                  <li key={i} style={{ marginBottom: 4 }}>
+                    <MathText inline text={c} />
+                  </li>
                 ))}
               </ul>
             </div>
@@ -450,7 +463,9 @@ export default function LessonDetailPage() {
               </div>
               <ul style={{ paddingLeft: 20, fontSize: 13.5 }}>
                 {lesson.analysis.limitationsAndCounterexamples.map((c, i) => (
-                  <li key={i} style={{ marginBottom: 4 }}>{c}</li>
+                  <li key={i} style={{ marginBottom: 4 }}>
+                    <MathText inline text={c} />
+                  </li>
                 ))}
               </ul>
             </div>
@@ -479,12 +494,14 @@ export default function LessonDetailPage() {
                 {lesson.comparison.map((row) => (
                   <tr key={row.algorithm}>
                     <td style={{ fontWeight: 700 }}>{row.algorithm}</td>
-                    <td>{row.coreIdea}</td>
-                    <td className="mono">{row.timeComplexity}</td>
-                    <td className="mono">{row.spaceComplexity}</td>
-                    <td>{row.pros}</td>
-                    <td>{row.cons}</td>
-                    <td style={{ fontWeight: 600, color: "var(--accent-text)" }}>{row.whenToUse}</td>
+                    <td><MathText inline text={row.coreIdea} /></td>
+                    <td className="mono"><MathText inline text={row.timeComplexity} /></td>
+                    <td className="mono"><MathText inline text={row.spaceComplexity} /></td>
+                    <td><MathText inline text={row.pros} /></td>
+                    <td><MathText inline text={row.cons} /></td>
+                    <td style={{ fontWeight: 600, color: "var(--accent-text)" }}>
+                      <MathText inline text={row.whenToUse} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -502,7 +519,7 @@ export default function LessonDetailPage() {
                 G. Hệ thống Bài tập Thực hành ({problems.length} bài — Level 1 đến Level 5)
               </h2>
               <p style={{ fontSize: 13.5, color: "var(--text-secondary)" }}>
-                Lời giải luôn được ẩn mặc định trong Không gian Luyện tập — hãy tự tư duy, chạy thử C++17 thật và chỉ mở gợi ý từng cấp khi cần.
+                Lời giải luôn được ẩn mặc định trong Không gian Luyện tập — hãy tự tư duy, cài đặt C++17 và chỉ mở gợi ý từng cấp khi cần.
               </p>
             </div>
             <Link href="/problems" className="btn btn-sm">
@@ -529,16 +546,16 @@ export default function LessonDetailPage() {
                     <tr key={prob.slug}>
                       <td className="mono">{idx + 1}</td>
                       <td>
-                        <div style={{ fontWeight: 650 }}>
-                          {prob.title}
+                        <div className="row" style={{ gap: 8, alignItems: "center" }}>
+                          <span style={{ fontWeight: 650 }}>{prob.title}</span>
                           {prob.isBugHunt && (
-                            <span className="badge badge-danger" style={{ marginLeft: 8 }}>
+                            <span className="badge badge-danger" style={{ flexShrink: 0 }}>
                               <Bug size={11} /> Tìm lỗi sai
                             </span>
                           )}
                         </div>
-                        <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
-                          {prob.skillGoal}
+                        <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 2 }}>
+                          <MathText inline text={prob.skillGoal} />
                         </div>
                       </td>
                       <td>

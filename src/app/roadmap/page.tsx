@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, GitBranch, Layers } from "lucide-react";
 import { useAcademy } from "@/components/AcademyProvider";
 import { RoadmapDAG } from "@/components/RoadmapDAG";
+import { CHAPTER_EXAMS } from "@/data/assessments";
 import {
   PHASE_BY_ID,
   TOPIC_BY_SLUG,
@@ -16,6 +17,14 @@ import { getStageStats } from "@/lib/prerequisite";
 export default function RoadmapPage() {
   const { state, loading } = useAcademy();
   const [view, setView] = useState<"dag" | "stages">("dag");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("view") === "stages") {
+      setView("stages");
+    }
+  }, []);
 
   if (loading || !state) {
     return (
@@ -153,7 +162,10 @@ export default function RoadmapPage() {
 
                 <div className="row-between" style={{ paddingTop: 6, borderTop: "1px solid var(--border-subtle)" }}>
                   <span style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-                    Bài kiểm tra cuối chặng: <strong className="mono">{stage.examId}</strong>
+                    Bài kiểm tra cuối chặng:{" "}
+                    <strong>
+                      {CHAPTER_EXAMS.find((e) => e.id === stage.examId)?.title ?? stage.examId}
+                    </strong>
                   </span>
                   <Link
                     href={`/phases/${PHASE_BY_ID[stage.phaseIds[stage.phaseIds.length - 1]]?.slug}#chapter-exam`}

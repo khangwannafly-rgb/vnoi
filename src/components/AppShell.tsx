@@ -142,18 +142,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Menu size={18} />
             </button>
-            <span style={{ fontSize: 13.5, color: "var(--text-secondary)", fontWeight: 500 }}>
+            <span className="topbar-title-mobile">HSG Academy</span>
+            <span className="topbar-subtitle">
               HSG Informatics Master Roadmap — Đào tạo HSG Tin học cấp Tỉnh & Quốc gia
             </span>
           </div>
 
           <div className="topbar-right">
             {dueCount > 0 && (
-              <Link href="/analytics#spaced-repetition" className="badge badge-warning">
-                Cần ôn tập SM-2: {dueCount}
+              <Link href="/analytics#spaced-repetition" className="badge badge-warning topbar-sm2-badge">
+                Ôn SM-2: {dueCount}
               </Link>
             )}
-            <Link href="/analytics#placement" className="btn btn-sm">
+            <Link href="/analytics#placement" className="btn btn-sm topbar-placement-btn">
               {state?.profile.placementCompleted ? "Đánh giá lại" : "Kiểm tra đầu vào"}
             </Link>
             <button

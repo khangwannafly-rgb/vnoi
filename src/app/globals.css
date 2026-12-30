@@ -235,28 +235,47 @@ html[data-theme="dark"] .brand-mark {
 .topbar {
   position: sticky;
   top: 0;
-  height: var(--topbar-h);
+  min-height: var(--topbar-h);
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 0 24px;
+  padding: 8px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   z-index: 30;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
+  flex: 1;
+}
+
+.topbar-subtitle {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-title-mobile {
+  display: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .mobile-menu-btn {
@@ -779,6 +798,14 @@ html[data-theme="dark"] .btn-primary {
   background: var(--danger-soft);
 }
 
+/* ============ PROBLEMS FILTER GRID ============ */
+.problems-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) repeat(4, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+
 /* ============ SPLIT WORKSPACE ============ */
 .split-workspace {
   display: grid;
@@ -788,6 +815,15 @@ html[data-theme="dark"] .btn-primary {
 }
 
 /* ============ RESPONSIVE ============ */
+@media (max-width: 1200px) {
+  .problems-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .problems-filter-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1024px) {
   .grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -797,6 +833,12 @@ html[data-theme="dark"] .btn-primary {
   }
   .split-workspace {
     grid-template-columns: 1fr;
+  }
+  .topbar-subtitle {
+    display: none;
+  }
+  .topbar-title-mobile {
+    display: inline-block;
   }
 }
 
@@ -820,12 +862,27 @@ html[data-theme="dark"] .btn-primary {
   .mobile-menu-btn {
     display: inline-flex;
   }
+  .topbar {
+    padding: 8px 14px;
+    gap: 8px;
+  }
+  .topbar-sm2-badge {
+    display: none;
+  }
+  .topbar-placement-btn {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
   .page-content {
     padding: 18px 16px 40px;
   }
+  .problems-filter-grid,
   .grid-2,
   .grid-3,
   .grid-4 {
     grid-template-columns: 1fr;
+  }
+  .problems-filter-grid > :first-child {
+    grid-column: auto;
   }
 }

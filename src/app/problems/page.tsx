@@ -10,6 +10,7 @@ import {
   Search,
 } from "lucide-react";
 import { useAcademy } from "@/components/AcademyProvider";
+import { MathText } from "@/components/MathText";
 import { ALL_PROBLEMS } from "@/data/problems";
 import { TOPIC_BY_SLUG, TOPICS } from "@/data/phases-and-stages";
 
@@ -45,6 +46,18 @@ export default function ProblemLibraryPage() {
     () => TOPICS.filter((t) => t.hasFullDeepLesson),
     []
   );
+  const verifiedCount = useMemo(
+    () => ALL_PROBLEMS.filter((p) => p.sourceType === "verified_oj").length,
+    []
+  );
+  const bugHuntCount = useMemo(
+    () => ALL_PROBLEMS.filter((p) => p.isBugHunt).length,
+    []
+  );
+  const originalCount = useMemo(
+    () => ALL_PROBLEMS.filter((p) => p.sourceType === "original_authored" && !p.isBugHunt).length,
+    []
+  );
 
   return (
     <div className="page-content wide stack-md">
@@ -53,24 +66,18 @@ export default function ProblemLibraryPage() {
           <h1 className="page-title">Thư viện Bài tập Thực chiến ({ALL_PROBLEMS.length} bài)</h1>
           <p className="page-subtitle">
             Tổng hợp bài tập nguồn xác thực (CSES, Codeforces, AtCoder Educational DP), bài tập tự biên soạn chuẩn HSGQG
-            và bộ 17 thử thách <strong>Tìm & Sửa lỗi C++17</strong> phân theo 5 cấp độ.
+            và bộ {bugHuntCount} thử thách <strong>Tìm & Sửa lỗi C++17</strong> phân theo 5 cấp độ.
           </p>
         </div>
         <div className="row">
-          <span className="badge badge-info">
-            Verified OJ: {ALL_PROBLEMS.filter((p) => p.sourceType === "verified_oj").length}
-          </span>
-          <span className="badge badge-danger">
-            Bug-Hunt: {ALL_PROBLEMS.filter((p) => p.isBugHunt).length}
-          </span>
-          <span className="badge">
-            Tự biên soạn: {ALL_PROBLEMS.filter((p) => p.sourceType === "original_authored" && !p.isBugHunt).length}
-          </span>
+          <span className="badge badge-info">Verified OJ: {verifiedCount}</span>
+          <span className="badge badge-danger">Bug-Hunt: {bugHuntCount}</span>
+          <span className="badge">Tự biên soạn: {originalCount}</span>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="surface grid-4" style={{ gap: 12 }}>
+      <div className="surface problems-filter-grid">
         <div style={{ position: "relative" }}>
           <Search
             size={15}
@@ -118,34 +125,31 @@ export default function ProblemLibraryPage() {
           <option value="original">Bài tập tự biên soạn (HSG Academy)</option>
         </select>
 
-        <div className="row" style={{ gap: 8 }}>
-          <select
-            aria-label="Lọc theo chủ đề"
-            className="select"
-            style={{ flex: 1 }}
-            value={topicFilter}
-            onChange={(e) => setTopicFilter(e.target.value)}
-          >
-            <option value="all">Tất cả chuyên đề</option>
-            {flagshipTopics.map((t) => (
-              <option key={t.slug} value={t.slug}>
-                {t.title}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Lọc theo trạng thái"
-            className="select"
-            style={{ width: 120 }}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="all">Mọi trạng thái</option>
-            <option value="unattempted">Chưa làm</option>
-            <option value="attempted">Đang thử</option>
-            <option value="solved">Đã AC</option>
-          </select>
-        </div>
+        <select
+          aria-label="Lọc theo chủ đề"
+          className="select"
+          value={topicFilter}
+          onChange={(e) => setTopicFilter(e.target.value)}
+        >
+          <option value="all">Tất cả chuyên đề</option>
+          {flagshipTopics.map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {t.title}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Lọc theo trạng thái"
+          className="select"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">Mọi trạng thái</option>
+          <option value="unattempted">Chưa làm</option>
+          <option value="attempted">Đang thử</option>
+          <option value="solved">Đã AC</option>
+        </select>
       </div>
 
       <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
@@ -171,16 +175,21 @@ export default function ProblemLibraryPage() {
               return (
                 <tr key={p.slug}>
                   <td>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>
-                      <Link href={`/practice/${p.slug}`}>{p.title}</Link>
+                    <div className="row" style={{ gap: 8, alignItems: "center" }}>
+                      <Link
+                        href={`/practice/${p.slug}`}
+                        style={{ fontWeight: 700, fontSize: 14, lineHeight: 1.35 }}
+                      >
+                        {p.title}
+                      </Link>
                       {p.isBugHunt && (
-                        <span className="badge badge-danger" style={{ marginLeft: 8 }}>
+                        <span className="badge badge-danger" style={{ flexShrink: 0 }}>
                           <Bug size={11} /> Bug-Hunt
                         </span>
                       )}
                     </div>
-                    <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 2 }}>
-                      {p.skillGoal}
+                    <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
+                      <MathText inline text={p.skillGoal} />
                     </div>
                   </td>
                   <td>

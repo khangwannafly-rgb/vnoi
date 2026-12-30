@@ -10,11 +10,13 @@ import {
   Terminal,
 } from "lucide-react";
 import { useAcademy } from "@/components/AcademyProvider";
+import { isStaticDeployment } from "@/lib/client-state";
 import type { CompilerStatus } from "@/lib/cpp-runner";
 
 export default function SettingsPage() {
   const {
     state,
+    isStaticMode,
     updateDisplayName,
     updatePreferences,
     resetProgress,
@@ -34,11 +36,15 @@ export default function SettingsPage() {
   }, [state]);
 
   useEffect(() => {
+    if (isStaticMode || isStaticDeployment()) {
+      setCompiler({ available: false, version: null, standard: "C++17" });
+      return;
+    }
     fetch("/api/compile-run")
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("unavailable"))))
       .then((d: CompilerStatus) => setCompiler(d))
       .catch(() => setCompiler({ available: false, version: null, standard: "C++17" }));
-  }, []);
+  }, [isStaticMode]);
 
   if (!state) {
     return (
@@ -49,12 +55,13 @@ export default function SettingsPage() {
   }
 
   const prefs = state.profile.preferences;
+  const storageLabel = isStaticMode ? "trình duyệt (localStorage)" : "cơ sở dữ liệu SQLite";
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     await updateDisplayName(nameInput.trim() || "Học viên HSG Tin học");
     await updatePreferences({ dailyGoalMinutes: Math.max(15, Number(goalInput) || 90) });
-    setMessage("Đã lưu thông tin học viên và mục tiêu học tập vào SQLite.");
+    setMessage(`Đã lưu thông tin học viên và mục tiêu học tập vào ${storageLabel}.`);
     setTimeout(() => setMessage(null), 2500);
   };
 
@@ -77,7 +84,7 @@ export default function SettingsPage() {
           <h1 className="page-title">Cài đặt Hệ thống & Trải nghiệm Học tập</h1>
           <p className="page-subtitle">
             Tùy chỉnh giao diện đọc lâu không mỏi mắt (Light / Dark mode, cỡ chữ), chế độ khóa tiên quyết DAG
-            và kiểm tra trình biên dịch C++17 trên máy chủ.
+            và kiểm tra trạng thái lưu trữ / trình biên dịch C++17.
           </p>
         </div>
       </div>
@@ -204,12 +211,18 @@ export default function SettingsPage() {
               Trạng thái máy chủ biên dịch:{" "}
               {compiler?.available ? (
                 <span className="badge badge-success">Hoạt động thật (Live g++17)</span>
+              ) : isStaticMode ? (
+                <span className="badge badge-info">Chế độ Web Tĩnh (GitHub Pages)</span>
               ) : (
                 <span className="badge badge-warning">Không khả dụng (Chỉ dùng OJ ngoài)</span>
               )}
             </div>
             <div className="mono" style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
-              {compiler?.version ?? "Không tìm thấy g++ trên PATH"} • Flags: -std=c++17 -O2 -Wall -Wextra
+              {compiler?.available
+                ? `${compiler.version ?? "g++"} • Flags: -std=c++17 -O2 -Wall -Wextra`
+                : isStaticMode
+                  ? "GitHub Pages chỉ phục vụ web tĩnh (không chạy g++ backend). Hãy chép code nộp lên OJ hoặc chạy cục bộ (npm run dev) để biên dịch thật."
+                  : "Không tìm thấy g++ trên PATH • Flags: -std=c++17 -O2 -Wall -Wextra"}
             </div>
           </div>
         </div>
@@ -217,7 +230,11 @@ export default function SettingsPage() {
 
       {/* Backup & Reset */}
       <section className="surface stack-md">
-        <h2 className="section-title">Sao lưu & Quản lý dữ liệu SQLite</h2>
+        <h2 className="section-title">
+          {isStaticMode
+            ? "Sao lưu & Quản lý dữ liệu Trình duyệt (localStorage)"
+            : "Sao lưu & Quản lý dữ liệu SQLite"}
+        </h2>
         <div className="row-between">
           <div>
             <div style={{ fontWeight: 650 }}>Xuất bản sao lưu tiến độ học tập (JSON)</div>
@@ -234,7 +251,7 @@ export default function SettingsPage() {
           <div>
             <div style={{ fontWeight: 650, color: "var(--danger)" }}>Đặt lại toàn bộ tiến độ</div>
             <div style={{ fontSize: 13, color: "var(--text-secondary)" }}>
-              Xóa toàn bộ tiến độ học tập hiện tại trong cơ sở dữ liệu SQLite để bắt đầu lại từ đầu.
+              Xóa toàn bộ tiến độ học tập hiện tại trong {storageLabel} để bắt đầu lại từ đầu.
             </div>
           </div>
           {!confirmReset ? (

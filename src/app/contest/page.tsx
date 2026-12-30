@@ -45,7 +45,13 @@ export default function MockContestPage() {
   useEffect(() => {
     if (!runningTimer) return;
     const id = setInterval(() => {
-      setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
+      setSecondsLeft((s) => {
+        if (s <= 1) {
+          setRunningTimer(false);
+          return 0;
+        }
+        return s - 1;
+      });
     }, 1000);
     return () => clearInterval(id);
   }, [runningTimer]);
@@ -130,15 +136,19 @@ export default function MockContestPage() {
           </span>
           <button
             type="button"
+            id="contest-timer-toggle"
             className="btn btn-sm btn-primary"
             onClick={() => setRunningTimer((r) => !r)}
           >
             {runningTimer ? <Pause size={14} /> : <Play size={14} />}
-            {runningTimer ? "Tạm dừng" : "Bắt đầu giờ"}
+            <span>{runningTimer ? "Tạm dừng" : "Bắt đầu giờ"}</span>
           </button>
           <button
             type="button"
+            id="contest-timer-reset"
             className="btn btn-sm"
+            aria-label="Đặt lại đồng hồ"
+            title="Đặt lại đồng hồ"
             onClick={() => {
               setRunningTimer(false);
               setSecondsLeft(contest.durationMinutes * 60);
@@ -318,13 +328,16 @@ export default function MockContestPage() {
             <div className="row-between">
               <button
                 type="button"
-                className="btn btn-sm"
+                id="toggle-contest-editorial"
+                aria-expanded={showEditorial}
+                className={`btn btn-sm ${showEditorial ? "btn-primary" : ""}`}
                 onClick={() => setShowEditorial((v) => !v)}
               >
                 {showEditorial ? "Ẩn Phân tích Editorial" : "Xem Phân tích Editorial"}
               </button>
               <button
                 type="button"
+                id="finish-contest-btn"
                 className="btn btn-primary"
                 onClick={handleFinishContest}
               >
@@ -333,7 +346,10 @@ export default function MockContestPage() {
             </div>
 
             {showEditorial && (
-              <div className="callout">
+              <div id="contest-editorial-panel" className="callout stack-sm">
+                <div style={{ fontWeight: 700, fontSize: 13.5, color: "var(--accent-text)" }}>
+                  Phân tích Editorial & Hậu kiểm đề thi
+                </div>
                 <MathText text={contest.editorialSummary} />
               </div>
             )}
